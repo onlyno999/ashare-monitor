@@ -316,7 +316,7 @@ border:1px solid var(--line);border-radius:999px;padding:10px 18px;font-size:14p
 .evcols{{display:grid;grid-template-columns:1fr 1fr;gap:16px;font-size:13px;color:#c9d3e6}}
 .evcols ul{{list-style:none;margin-top:6px}}.evcols li{{padding:4px 0;border-bottom:1px dashed #1c2740}}
 .evcols .u{{color:#ff7285}}.evcols .d{{color:#3dd598}}
-@media(max-width:600px){{.evcols{{grid-template-columns:1fr}}}}
+@media(max-width:600px){{.evcols{{gap:10px;font-size:12px}}}}
 
 .picks{{background:linear-gradient(160deg,#141c2e,#0e1420);border:1px solid color-mix(in srgb,var(--pc) 45%,transparent);
 border-radius:18px;padding:20px 20px 16px;margin:22px 0 6px;box-shadow:0 12px 30px #00000055}}

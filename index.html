@@ -85,7 +85,7 @@ border:1px solid var(--line);border-radius:999px;padding:10px 18px;font-size:14p
 .evcols{display:grid;grid-template-columns:1fr 1fr;gap:16px;font-size:13px;color:#c9d3e6}
 .evcols ul{list-style:none;margin-top:6px}.evcols li{padding:4px 0;border-bottom:1px dashed #1c2740}
 .evcols .u{color:#ff7285}.evcols .d{color:#3dd598}
-@media(max-width:600px){.evcols{grid-template-columns:1fr}}
+@media(max-width:600px){.evcols{gap:10px;font-size:12px}}
 
 .picks{background:linear-gradient(160deg,#141c2e,#0e1420);border:1px solid color-mix(in srgb,var(--pc) 45%,transparent);
 border-radius:18px;padding:20px 20px 16px;margin:22px 0 6px;box-shadow:0 12px 30px #00000055}
@@ -107,7 +107,7 @@ footer{text-align:center;color:var(--dim);font-size:12px;margin-top:44px;letter-
 @media(max-width:600px){.hero{padding-top:30px}.rail{padding-left:20px}.dot{left:-19px}
 .row{padding:12px 14px}nav span{display:none}}
 </style></head><body><div class="wrap">
-<nav><b>A股盘面监控</b><span>纪律信号台 · 更新于 2026-12-29 18:40 北京时间 · 自动刷新</span></nav>
+<nav><b>A股盘面监控</b><span>纪律信号台 · 更新于 2026-12-29 18:41 北京时间 · 自动刷新</span></nav>
 <div class="hero"><div class="lab">当 前 纪 律 结 论</div><div class="sig">中性偏谨慎</div>
 <div class="when">2026-12-29 15:09 · 盘后监控</div>
 <div class="motto">信号<b>我叫</b>，决定<b>你做</b></div></div>
@@ -153,7 +153,7 @@ const okQ=!s||r.textContent.includes(s);r.style.display=okF&&okQ?'':'none'});
 document.querySelectorAll('.day').forEach(d=>{d.style.display=[...d.querySelectorAll('.row')].some(r=>r.style.display!=='none')?'':'none'})}
 chips.forEach(c=>c.onclick=()=>{chips.forEach(x=>x.classList.remove('on'));c.classList.add('on');f=c.dataset.f;document.querySelectorAll('details.hist').forEach(d=>d.open=true);apply()});
 q.oninput=()=>{document.querySelectorAll('details.hist').forEach(d=>d.open=true);apply()};
-const CUR="2026-12-29 18:40";
+const CUR="2026-12-29 18:41";
 setInterval(async()=>{try{const r=await fetch('data.json?t='+Date.now(),{cache:'no-store'});
 const d=await r.json();if(d.updated&&d.updated!==CUR&&!q.value.trim())location.reload()}catch(e){}},60000);
 
