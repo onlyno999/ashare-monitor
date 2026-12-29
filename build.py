@@ -148,27 +148,29 @@ def summ(rows):
 b_done, b_ok, b_rate, b_avg = summ(buy_rounds)
 s_done, s_ok, s_rate, s_avg = summ(sell_rounds)
 
-def items_of(rows, a, bname, open_txt):
-    items = ""
-    for b, s, chg, ok in reversed(rows[-8:]):
-        if s:
-            mark = '<span class="u">✓ 成功</span>' if ok else '<span class="d">✗ 失败</span>'
-            items += (f'<li><b>{b["date"][5:]} {b["time"]}</b> {a} 上证{b["_sh"]:.0f} → '
-                      f'<b>{s["date"][5:]} {s["time"]}</b> {bname} 上证{s["_sh"]:.0f}（{chg:+.2f}%）{mark}</li>')
-        else:
-            items += f'<li><b>{b["date"][5:]} {b["time"]}</b> {a} 上证{b["_sh"]:.0f} → {open_txt}</li>'
-    return items or "<li>暂无</li>"
+# 信号价格：左边=喊买入那一刻的上证点位，右边=下一次预警/卖出那一刻的上证点位
+sig_left, sig_right = "", ""
+for b, s, chg, ok in reversed(buy_rounds[-10:]):
+    sig_left += (f'<li><b>{b["date"][5:]} {b["time"]}</b> 喊买入<br>'
+                 f'上证 <b>{b["_sh"]:.2f}点</b></li>')
+    if s:
+        cls = "u" if chg > 0 else "d"
+        mark = '<span class="u">✓ 成功</span>' if ok else '<span class="d">✗ 失败</span>'
+        sig_right += (f'<li><b>{s["date"][5:]} {s["time"]}</b> {html.escape(s["signal"])}<br>'
+                      f'上证 <b>{s["_sh"]:.2f}点</b> <span class="{cls}">{chg:+.2f}%</span> {mark}</li>')
+    else:
+        sig_right += '<li><b>还没喊卖出</b><br>持仓中，等预警/卖出信号</li>'
 
 stats_html = f"""<section class="picks stats">
-<div class="ph"><h2>信号统计</h2><span class="pdate">买入→下一次卖出涨为成功 · 卖出→下一次买入跌为成功</span></div>
+<div class="ph"><h2>信号价格统计</h2><span class="pdate">喊买入那一刻的价格 → 下一次预警/卖出那一刻的价格</span></div>
 <div class="statgrid">
-<div class="stat buy"><div class="sk">买入成功率</div><div class="sv">{b_rate}</div>
-<div class="sr">{len(b_done)} 回合 · 成功 {b_ok} · 平均 {b_avg}</div></div>
-<div class="stat sell"><div class="sk">卖出成功率</div><div class="sv">{s_rate}</div>
-<div class="sr">{len(s_done)} 回合 · 成功 {s_ok} · 平均 {s_avg}</div></div></div>
-<div class="evcols"><div><b class="u">买入回合（买入→卖出）</b><ul>{items_of(buy_rounds, "买入", "卖出", "持仓中，未发卖出信号")}</ul></div>
-<div><b class="d">卖出回合（卖出→下次买入）</b><ul>{items_of(sell_rounds, "卖出", "买入", "空仓中，未发买入信号")}</ul></div></div>
-<p class="pnote" style="margin:10px 0 0">按上证点位算：发出买入信号到下一次发出卖出信号，涨了算买入成功；发出卖出信号到下一次发出买入信号，跌了算卖出成功（躲开下跌、低位接回）。样本小，只作复盘参考。</p></section>"""
+<div class="stat buy"><div class="sk">喊买入</div><div class="sv">{len(buy_rounds)} 次</div>
+<div class="sr">成功率 <b>{b_rate}</b>（到下一次预警/卖出时上证收涨）</div></div>
+<div class="stat sell"><div class="sk">预警/卖出（对应）</div><div class="sv">{b_avg}</div>
+<div class="sr">平均涨跌 · 成功 {b_ok}/{len(b_done)} 次</div></div></div>
+<div class="evcols"><div><b class="u">买入（喊买入那一刻 · 上证点位）</b><ul>{sig_left or "<li>暂无</li>"}</ul></div>
+<div><b class="d">卖出（预警/卖出那一刻 · 上证点位）</b><ul>{sig_right or "<li>暂无</li>"}</ul></div></div>
+<p class="pnote" style="margin:10px 0 0">左边是我喊买入信号那一刻的上证点位，右边是下一次喊预警/卖出那一刻的上证点位，一行对一行；右边比左边高算这次买入成功。这是大盘信号的价格，不是某只个股的股价。</p></section>"""
 
 
 # 打板次日溢价统计（daban.py 生成 daban.json）
@@ -377,6 +379,7 @@ footer{{text-align:center;color:var(--dim);font-size:12px;margin-top:44px;letter
 {picks_html}
 <div class="cards">{cards}</div>
 {daban_html}
+{stats_html}
 <details class="hist"><summary>历史记录（本月 {len(month_entries)} 条）· 点开看</summary>
 <div class="tools">
 <button class="chip on" data-f="">全部</button><button class="chip" data-f="预警">预警</button>
