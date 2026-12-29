@@ -103,47 +103,93 @@ for date in sorted(days, reverse=True):
     rows = ""
     for e in days[date]:
         c = color(e["signal"])
-        rows += (f'<div class="row" data-sig="{html.escape(e["signal"])}">'
-                 f'<span class="tm">{e["time"]}</span>'
-                 f'<span class="badge" style="--c:{c}">{html.escape(e["signal"])}</span>'
-                 f'<span class="kind">{e["kind"]}</span>'
-                 f'<p>{html.escape(e["text"])}</p></div>')
-    sections += f'<section class="day"><h2>{date}</h2>{rows}</section>'
+        rows += (f'<article class="row" data-sig="{html.escape(e["signal"])}" style="--c:{c}">'
+                 f'<span class="dot"></span>'
+                 f'<div class="meta"><span class="tm">{e["time"]}</span>'
+                 f'<span class="badge">{html.escape(e["signal"])}</span>'
+                 f'<span class="kind">{e["kind"]}</span></div>'
+                 f'<p>{html.escape(e["text"])}</p></article>')
+    sections += f'<section class="day"><h2><span>{date}</span><i>{len(days[date])} 条</i></h2><div class="rail">{rows}</div></section>'
 
 sig = latest["signal"] if latest else "—"
 lc = color(sig)
+from collections import Counter
+cnt = Counter(e["signal"] for e in entries)
+warn = cnt.get("预警", 0)
+buy = cnt.get("买入", 0) + cnt.get("机会", 0)
+recent = "".join(
+    f'<span class="rdot" title="{e["date"]} {e["time"]} {e["signal"]}" style="--c:{color(e["signal"])}"></span>'
+    for e in entries[:30])
 page = f"""<!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>A股盘面监控 · 纪律信号台</title>
 <style>
-*{{box-sizing:border-box;margin:0}}body{{background:#0b0e14;color:#e6e9f0;font:15px/1.65 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;padding:20px 14px 60px}}
-.wrap{{max-width:880px;margin:auto}}
-header{{text-align:center;padding:26px 0 8px}}h1{{font-size:26px;letter-spacing:2px}}
-.sub{{color:#7d8aa5;font-size:13px;margin-top:6px}}
-.banner{{margin:20px 0;padding:22px;border-radius:16px;text-align:center;background:linear-gradient(135deg,{lc}26,#121826);border:1px solid {lc}66}}
-.banner .sig{{font-size:40px;font-weight:800;color:{lc};letter-spacing:4px}}
-.banner .when{{color:#9aa7bf;font-size:13px;margin-top:4px}}
-.cards{{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;margin:14px 0 6px}}
-.card{{background:#121826;border:1px solid #1e2739;border-radius:12px;padding:12px;text-align:center}}
-.card .k{{color:#7d8aa5;font-size:12px}}.card .v{{font-size:19px;font-weight:700;margin:2px 0}}
-.card .p{{font-size:13px}}.up{{color:#f6465d}}.down{{color:#2ebd85}}
-.tools{{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0 4px}}
-.chip{{background:#121826;border:1px solid #26314a;color:#c6cede;border-radius:999px;padding:5px 14px;cursor:pointer;font-size:13px}}
-.chip.on{{background:#2b3a5c;color:#fff;border-color:#3d5484}}
-input{{flex:1;min-width:160px;background:#121826;border:1px solid #26314a;border-radius:999px;color:#e6e9f0;padding:6px 16px;font-size:14px;outline:none}}
-.day h2{{font-size:16px;color:#9aa7bf;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid #1e2739}}
-.row{{display:grid;grid-template-columns:52px 86px 44px 1fr;gap:10px;align-items:start;background:#101623;border:1px solid #1a2336;border-radius:12px;padding:12px 14px;margin-bottom:8px}}
-.tm{{color:#7d8aa5;font-variant-numeric:tabular-nums;padding-top:1px}}
-.badge{{color:var(--c);border:1px solid var(--c);border-radius:999px;text-align:center;font-size:12px;padding:1px 4px;white-space:nowrap}}
-.kind{{color:#5f6d88;font-size:12px;padding-top:2px}}
-.row p{{color:#cdd5e4;font-size:14px;word-break:break-all}}
-footer{{text-align:center;color:#5f6d88;font-size:12px;margin-top:36px}}
-@media(max-width:600px){{.row{{grid-template-columns:48px 80px 1fr}}.kind{{display:none}}.banner .sig{{font-size:32px}}}}
+*{{box-sizing:border-box;margin:0}}
+:root{{--bg:#080b11;--panel:#0e1420;--panel2:#111a2b;--line:#1c2740;--txt:#e8ecf5;--mut:#8494b3;--dim:#55637f}}
+body{{background:radial-gradient(1100px 520px at 50% -160px,{lc}30,transparent 65%),var(--bg);color:var(--txt);
+font:15px/1.7 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;padding:0 16px 70px}}
+.wrap{{max-width:920px;margin:auto}}
+nav{{position:sticky;top:0;z-index:9;display:flex;justify-content:space-between;align-items:center;
+padding:14px 2px;background:linear-gradient(#080b11ee,#080b11cc);backdrop-filter:blur(10px);border-bottom:1px solid #ffffff10}}
+nav b{{font-size:17px;letter-spacing:3px}}nav span{{color:var(--mut);font-size:12px}}
+.hero{{text-align:center;padding:44px 10px 8px}}
+.hero .lab{{color:var(--mut);font-size:13px;letter-spacing:6px}}
+.hero .sig{{font-size:clamp(44px,9vw,72px);font-weight:900;letter-spacing:10px;color:{lc};
+text-shadow:0 0 42px {lc}70;margin:6px 0 2px}}
+.hero .when{{color:var(--mut);font-size:13px}}
+.hero .motto{{margin-top:14px;color:#aebad2;font-size:13px;letter-spacing:2px}}
+.hero .motto b{{color:var(--txt)}}
+.strip{{display:flex;justify-content:center;align-items:center;gap:14px;flex-wrap:wrap;margin:22px 0 4px;color:var(--mut);font-size:13px}}
+.strip b{{color:var(--txt);font-size:16px}}
+.rdots{{display:flex;gap:4px;align-items:center}}
+.rdot{{width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 6px var(--c)}}
+.cards{{display:grid;grid-template-columns:repeat(auto-fit,minmax(122px,1fr));gap:12px;margin:26px 0 8px}}
+.card{{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);
+border-radius:16px;padding:16px 10px 13px;text-align:center;box-shadow:0 10px 26px #00000055}}
+.card .k{{color:var(--mut);font-size:12px;letter-spacing:2px}}
+.card .v{{font-size:21px;font-weight:800;margin:3px 0 0;font-variant-numeric:tabular-nums}}
+.card .p{{font-size:13px;font-weight:700;min-height:20px}}
+.up{{color:#ff5c72}}.down{{color:#2ebd85}}
+.tools{{position:sticky;top:53px;z-index:8;display:flex;gap:8px;flex-wrap:wrap;align-items:center;
+padding:14px 0 10px;background:linear-gradient(#080b11f2,#080b11d9);backdrop-filter:blur(10px)}}
+.chip{{background:var(--panel);border:1px solid var(--line);color:#c6cede;border-radius:999px;
+padding:6px 16px;cursor:pointer;font-size:13px;transition:.15s}}
+.chip:hover{{border-color:#3d5484;color:#fff}}
+.chip.on{{background:#2b3a5c;color:#fff;border-color:#4a6db3;box-shadow:0 0 14px #2b3a5c}}
+input{{flex:1;min-width:170px;background:var(--panel);border:1px solid var(--line);border-radius:999px;
+color:var(--txt);padding:8px 18px;font-size:14px;outline:none}}
+input:focus{{border-color:#4a6db3}}
+.day h2{{display:flex;align-items:baseline;gap:10px;margin:34px 0 14px;font-size:17px;letter-spacing:1px}}
+.day h2 i{{font-style:normal;color:var(--dim);font-size:12px}}
+.day h2:after{{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}}
+.rail{{position:relative;padding-left:26px}}
+.rail:before{{content:"";position:absolute;left:7px;top:8px;bottom:8px;width:2px;
+background:linear-gradient(#2b3a5c,#1c274055);border-radius:2px}}
+.row{{position:relative;background:linear-gradient(160deg,var(--panel2),var(--panel));
+border:1px solid var(--line);border-left:3px solid var(--c);border-radius:14px;
+padding:14px 18px 13px;margin-bottom:12px;box-shadow:0 8px 22px #00000044;transition:.15s}}
+.row:hover{{transform:translateY(-1px);border-color:#2c3c61;border-left-color:var(--c)}}
+.dot{{position:absolute;left:-25px;top:20px;width:12px;height:12px;border-radius:50%;
+background:var(--c);box-shadow:0 0 10px var(--c);border:2px solid var(--bg)}}
+.meta{{display:flex;align-items:center;gap:10px;margin-bottom:5px}}
+.tm{{color:var(--mut);font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:1px}}
+.badge{{color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);
+border:1px solid color-mix(in srgb,var(--c) 55%,transparent);border-radius:999px;
+font-size:12px;font-weight:700;padding:1px 11px;letter-spacing:1px}}
+.kind{{color:var(--dim);font-size:12px;letter-spacing:2px}}
+.row p{{color:#c9d3e6;font-size:14px;word-break:break-all}}
+.row p .u{{color:#ff7285;font-weight:700}}.row p .d{{color:#3dd598;font-weight:700}}
+footer{{text-align:center;color:var(--dim);font-size:12px;margin-top:44px;letter-spacing:1px}}
+@media(max-width:600px){{.hero{{padding-top:30px}}.rail{{padding-left:20px}}.dot{{left:-19px}}
+.row{{padding:12px 14px}}nav span{{display:none}}}}
 </style></head><body><div class="wrap">
-<header><h1>A股盘面监控</h1><div class="sub">纪律信号台 · 共 {len(entries)} 条记录 · 更新于 {now}（北京时间）</div></header>
-<div class="banner"><div class="sig">{html.escape(sig)}</div>
-<div class="when">最新结论 · {latest["date"]} {latest["time"]} {latest["kind"]} · 信号我叫，决定你做</div></div>
+<nav><b>A股盘面监控</b><span>纪律信号台 · 更新于 {now} 北京时间</span></nav>
+<div class="hero"><div class="lab">当 前 纪 律 结 论</div><div class="sig">{html.escape(sig)}</div>
+<div class="when">{latest["date"]} {latest["time"]} · {latest["kind"]}监控</div>
+<div class="motto">信号<b>我叫</b>，决定<b>你做</b></div></div>
+<div class="strip"><span>共 <b>{len(entries)}</b> 条记录</span><span>历史预警 <b>{warn}</b> 次</span>
+<span>买入/机会 <b>{buy}</b> 次</span><span class="rdots" title="最近30条结论">{recent}</span></div>
 <div class="cards">{cards}</div>
 <div class="tools">
 <button class="chip on" data-f="">全部</button><button class="chip" data-f="预警">预警</button>
@@ -153,6 +199,9 @@ footer{{text-align:center;color:#5f6d88;font-size:12px;margin-top:36px}}
 {sections}
 <footer>公开数据或有延迟，仅供复盘参考，不构成投资建议</footer>
 </div><script>
+document.querySelectorAll('.row p').forEach(p=>{{p.innerHTML=p.innerHTML
+.replace(/\+(\d+\.\d+)%/g,'<span class="u">+$1%</span>')
+.replace(/-(\d+\.\d+)%/g,'<span class="d">-$1%</span>')}});
 const chips=document.querySelectorAll('.chip'),q=document.getElementById('q');let f='';
 function apply(){{const s=q.value.trim();document.querySelectorAll('.row').forEach(r=>{{
 const okF=!f||r.dataset.sig.includes(f)||(f==='买入'&&r.dataset.sig.includes('机会'));
