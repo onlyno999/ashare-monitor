@@ -1,9 +1,9 @@
 {
- "samples": 58,
- "avg": 4.11,
- "win_rate": 76,
+ "samples": 65,
+ "avg": 4.07,
+ "win_rate": 74,
  "lianban_rate": 43,
- "damian_rate": 14,
+ "damian_rate": 12,
  "rows": [
   {
    "date": "2026-12-01",
@@ -200,8 +200,10 @@
    "name": "广宇集团",
    "code": "002133",
    "boards": 2,
-   "buy_price": null,
-   "next": null
+   "buy_price": 2.69,
+   "sell_price": 2.63,
+   "next_date": "2026-12-18",
+   "next": -2.23
   },
   {
    "date": "2026-12-17",
@@ -228,8 +230,10 @@
    "name": "汇源通信",
    "code": "000586",
    "boards": 3,
-   "buy_price": null,
-   "next": null
+   "buy_price": 12.39,
+   "sell_price": 12.61,
+   "next_date": "2026-12-21",
+   "next": 1.78
   },
   {
    "date": "2026-12-21",
@@ -276,8 +280,10 @@
    "name": "广东鸿图",
    "code": "002101",
    "boards": 4,
-   "buy_price": null,
-   "next": null
+   "buy_price": 10.66,
+   "sell_price": 10.35,
+   "next_date": "2026-12-28",
+   "next": -2.91
   },
   {
    "date": "2026-12-28",
