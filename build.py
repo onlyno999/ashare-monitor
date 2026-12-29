@@ -101,6 +101,68 @@ for e in month_entries:
     days.setdefault(e["date"], []).append(e)
 
 
+
+# 信号统计：买入/卖出信号触发时点与成功率（口径：触发后3个自然日上证涨跌，买入涨为成功、卖出跌为成功）
+def sh_index(t):
+    m = re.search(r"(?:上证|沪指)\s*(\d{4}\.\d+)", t)
+    return float(m.group(1)) if m else None
+
+chrono = sorted(entries, key=lambda e: (e["date"], e["time"]))
+for e in chrono:
+    e["_sh"] = sh_index(e["text"])
+BUY_SIG = ("买入", "机会")
+SELL_SIG = ("预警", "提示空仓", "空仓")
+def events(sigs):
+    out, prev = [], False
+    for e in chrono:
+        cur = any(e["signal"].startswith(s) for s in sigs)
+        if cur and not prev and e["_sh"]:
+            out.append(e)
+        prev = cur
+    return out
+
+def judge(ev_list, want_up):
+    rows = []
+    for e in ev_list:
+        from datetime import date as _d, timedelta as _td
+        y, m, d = map(int, e["date"].split("-"))
+        target = (_d(y, m, d) + _td(days=3)).isoformat()
+        fut = next((x for x in chrono if x["date"] >= target and x["_sh"]), None)
+        if fut:
+            chg = (fut["_sh"] / e["_sh"] - 1) * 100
+            ok = chg > 0 if want_up else chg < 0
+            rows.append((e, fut, chg, ok))
+        else:
+            rows.append((e, None, None, None))
+    done = [r for r in rows if r[3] is not None]
+    rate = f"{sum(1 for r in done if r[3]) / len(done) * 100:.0f}%" if done else "—"
+    return rows, len(done), sum(1 for r in done if r[3]), rate
+
+buy_rows, buy_done, buy_ok, buy_rate = judge(events(BUY_SIG), True)
+sell_rows, sell_done, sell_ok, sell_rate = judge(events(SELL_SIG), False)
+
+def ev_list(rows, label):
+    items = ""
+    for e, fut, chg, ok in reversed(rows[-8:]):
+        if fut:
+            mark = '<span class="u">✓ 成功</span>' if ok else '<span class="d">✗ 失败</span>'
+            detail = f'上证 {e["_sh"]:.0f} → {fut["date"][5:]} {fut["_sh"]:.0f}（{chg:+.2f}%）{mark}'
+        else:
+            detail = f'上证 {e["_sh"]:.0f} → 未到期'
+        items += f'<li><b>{e["date"][5:]} {e["time"]}</b> {label} · {detail}</li>'
+    return items or "<li>暂无</li>"
+
+stats_html = f"""<section class="picks stats">
+<div class="ph"><h2>信号统计</h2><span class="pdate">口径：触发后3日上证涨跌判定</span></div>
+<div class="statgrid">
+<div class="stat buy"><div class="sk">买入信号</div><div class="sv">{len(buy_rows)} 次</div>
+<div class="sr">已判定 {buy_done} · 成功 {buy_ok} · 成功率 <b>{buy_rate}</b></div></div>
+<div class="stat sell"><div class="sk">卖出信号</div><div class="sv">{len(sell_rows)} 次</div>
+<div class="sr">已判定 {sell_done} · 成功 {sell_ok} · 成功率 <b>{sell_rate}</b></div></div></div>
+<div class="evcols"><div><b class="u">最近买入信号</b><ul>{ev_list(buy_rows, "买入")}</ul></div>
+<div><b class="d">最近卖出信号</b><ul>{ev_list(sell_rows, "卖出")}</ul></div></div>
+<p class="pnote" style="margin:10px 0 0">买入成功=触发后3日上证上涨；卖出成功=触发后3日上证下跌（躲开下跌）。样本小，成功率只作复盘参考。</p></section>"""
+
 # 推荐/观察面板（picks.json 由监控任务每轮维护）
 picks_html = ""
 try:
@@ -235,6 +297,20 @@ border:1px solid var(--line);border-radius:999px;padding:10px 18px;font-size:14p
 .hist summary:hover{{border-color:#3d5484;color:#fff}}
 .hist[open] summary{{margin-bottom:6px}}
 
+
+.stats{{--pc:#4a6db3}}
+.statgrid{{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}}
+.stat{{background:#0b111e;border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center}}
+.stat.buy{{border-color:#2ebd8566}}.stat.sell{{border-color:#f6465d66}}
+.sk{{color:var(--mut);font-size:13px;letter-spacing:2px}}
+.sv{{font-size:26px;font-weight:900;margin:2px 0}}
+.stat.buy .sv{{color:#2ebd85}}.stat.sell .sv{{color:#ff5c72}}
+.sr{{color:#aebad2;font-size:13px}}.sr b{{color:#fff;font-size:16px}}
+.evcols{{display:grid;grid-template-columns:1fr 1fr;gap:16px;font-size:13px;color:#c9d3e6}}
+.evcols ul{{list-style:none;margin-top:6px}}.evcols li{{padding:4px 0;border-bottom:1px dashed #1c2740}}
+.evcols .u{{color:#ff7285}}.evcols .d{{color:#3dd598}}
+@media(max-width:600px){{.evcols{{grid-template-columns:1fr}}}}
+
 .picks{{background:linear-gradient(160deg,#141c2e,#0e1420);border:1px solid color-mix(in srgb,var(--pc) 45%,transparent);
 border-radius:18px;padding:20px 20px 16px;margin:22px 0 6px;box-shadow:0 12px 30px #00000055}}
 .ph{{display:flex;align-items:center;gap:12px;flex-wrap:wrap}}
@@ -263,6 +339,7 @@ footer{{text-align:center;color:var(--dim);font-size:12px;margin-top:44px;letter
 <span>买入/机会 <b>{buy}</b> 次</span><span class="rdots" title="最近30条结论">{recent}</span></div>
 {picks_html}
 <div class="cards">{cards}</div>
+{stats_html}
 <details class="hist"><summary>历史记录（本月 {len(month_entries)} 条）· 点开看</summary>
 <div class="tools">
 <button class="chip on" data-f="">全部</button><button class="chip" data-f="预警">预警</button>

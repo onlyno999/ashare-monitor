@@ -73,6 +73,20 @@ border:1px solid var(--line);border-radius:999px;padding:10px 18px;font-size:14p
 .hist summary:hover{border-color:#3d5484;color:#fff}
 .hist[open] summary{margin-bottom:6px}
 
+
+.stats{--pc:#4a6db3}
+.statgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+.stat{background:#0b111e;border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center}
+.stat.buy{border-color:#2ebd8566}.stat.sell{border-color:#f6465d66}
+.sk{color:var(--mut);font-size:13px;letter-spacing:2px}
+.sv{font-size:26px;font-weight:900;margin:2px 0}
+.stat.buy .sv{color:#2ebd85}.stat.sell .sv{color:#ff5c72}
+.sr{color:#aebad2;font-size:13px}.sr b{color:#fff;font-size:16px}
+.evcols{display:grid;grid-template-columns:1fr 1fr;gap:16px;font-size:13px;color:#c9d3e6}
+.evcols ul{list-style:none;margin-top:6px}.evcols li{padding:4px 0;border-bottom:1px dashed #1c2740}
+.evcols .u{color:#ff7285}.evcols .d{color:#3dd598}
+@media(max-width:600px){.evcols{grid-template-columns:1fr}}
+
 .picks{background:linear-gradient(160deg,#141c2e,#0e1420);border:1px solid color-mix(in srgb,var(--pc) 45%,transparent);
 border-radius:18px;padding:20px 20px 16px;margin:22px 0 6px;box-shadow:0 12px 30px #00000055}
 .ph{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
@@ -93,7 +107,7 @@ footer{text-align:center;color:var(--dim);font-size:12px;margin-top:44px;letter-
 @media(max-width:600px){.hero{padding-top:30px}.rail{padding-left:20px}.dot{left:-19px}
 .row{padding:12px 14px}nav span{display:none}}
 </style></head><body><div class="wrap">
-<nav><b>A股盘面监控</b><span>纪律信号台 · 更新于 2026-12-29 18:11 北京时间 · 自动刷新</span></nav>
+<nav><b>A股盘面监控</b><span>纪律信号台 · 更新于 2026-12-29 18:30 北京时间 · 自动刷新</span></nav>
 <div class="hero"><div class="lab">当 前 纪 律 结 论</div><div class="sig">中性偏谨慎</div>
 <div class="when">2026-12-29 15:09 · 盘后监控</div>
 <div class="motto">信号<b>我叫</b>，决定<b>你做</b></div></div>
@@ -109,6 +123,16 @@ footer{text-align:center;color:var(--dim);font-size:12px;margin-top:44px;letter-
 <p class="pnote">卖出信号未触发：跌停17只偏多，但下跌未过半、指数收红，还没到清仓线。手里有仓的盯紧下面三条，触发任意一条我喊卖出。</p><div class="stocks" style="margin:10px 0 4px"><div class="stock"><div class="sn">天地源<span class="code">600665</span></div><div class="st">地产板块多股跌停，它2连板逆势，板块崩了先跑</div></div><div class="stock"><div class="sn">天融信<span class="code">002212</span></div><div class="st">10天6板高位，断板大面就卖，不恋战</div></div></div>
 <div class="trig"><b>卖出触发条件（触发任意一条我当场喊）</b><ul><li>大盘风险预警触发：跌停剔ST≥4只且下跌家数过半 → 卖出、空仓</li><li>情绪退潮确认：高标大面/一字跌停、梯队断层、晋级率骤降 → 卖出</li><li>主线崩了：领涨题材出现跌停潮、昨日涨停今日大面积低开低走 → 卖出</li></ul></div></div></section>
 <div class="cards"><div class="card"><div class="k">上证</div><div class="v up">3562.50</div><div class="p up">+0.25%</div></div><div class="card"><div class="k">深成</div><div class="v up">10317.81</div><div class="p up">+0.42%</div></div><div class="card"><div class="k">创业板</div><div class="v up">2199.48</div><div class="p up">+0.23%</div></div><div class="card"><div class="k">成交额</div><div class="v ">1.16万亿</div><div class="p "></div></div><div class="card"><div class="k">上涨/下跌</div><div class="v ">3312 / 1765</div><div class="p "></div></div><div class="card"><div class="k">涨停</div><div class="v ">50 家</div><div class="p "></div></div><div class="card"><div class="k">跌停</div><div class="v ">17 家</div><div class="p "></div></div></div>
+<section class="picks stats">
+<div class="ph"><h2>信号统计</h2><span class="pdate">口径：触发后3日上证涨跌判定</span></div>
+<div class="statgrid">
+<div class="stat buy"><div class="sk">买入信号</div><div class="sv">7 次</div>
+<div class="sr">已判定 7 · 成功 4 · 成功率 <b>57%</b></div></div>
+<div class="stat sell"><div class="sk">卖出信号</div><div class="sv">18 次</div>
+<div class="sr">已判定 18 · 成功 13 · 成功率 <b>72%</b></div></div></div>
+<div class="evcols"><div><b class="u">最近买入信号</b><ul><li><b>12-02 13:24</b> 买入 · 上证 3669 → 12-07 3617（-1.42%）<span class="d">✗ 失败</span></li><li><b>12-02 09:54</b> 买入 · 上证 3667 → 12-07 3617（-1.36%）<span class="d">✗ 失败</span></li><li><b>11-11 13:48</b> 买入 · 上证 3688 → 11-16 3599（-2.41%）<span class="d">✗ 失败</span></li><li><b>11-09 09:49</b> 买入 · 上证 3672 → 11-12 3677（+0.13%）<span class="u">✓ 成功</span></li><li><b>09-30 14:15</b> 买入 · 上证 3849 → 10-08 3937（+2.29%）<span class="u">✓ 成功</span></li><li><b>09-29 13:44</b> 买入 · 上证 3822 → 10-08 3937（+3.01%）<span class="u">✓ 成功</span></li><li><b>09-29 11:35</b> 买入 · 上证 3822 → 10-08 3937（+3.00%）<span class="u">✓ 成功</span></li></ul></div>
+<div><b class="d">最近卖出信号</b><ul><li><b>12-22 10:11</b> 卖出 · 上证 3621 → 12-25 3595（-0.71%）<span class="u">✓ 成功</span></li><li><b>12-21 15:14</b> 卖出 · 上证 3624 → 12-24 3572（-1.45%）<span class="u">✓ 成功</span></li><li><b>12-18 13:17</b> 卖出 · 上证 3617 → 12-21 3627（+0.27%）<span class="d">✗ 失败</span></li><li><b>12-04 10:23</b> 卖出 · 上证 3669 → 12-07 3617（-1.41%）<span class="u">✓ 成功</span></li><li><b>12-03 15:20</b> 卖出 · 上证 3664 → 12-07 3617（-1.28%）<span class="u">✓ 成功</span></li><li><b>12-01 10:25</b> 卖出 · 上证 3659 → 12-04 3677（+0.49%）<span class="d">✗ 失败</span></li><li><b>11-17 13:24</b> 卖出 · 上证 3597 → 11-20 3528（-1.91%）<span class="u">✓ 成功</span></li><li><b>11-12 14:18</b> 卖出 · 上证 3660 → 11-16 3599（-1.65%）<span class="u">✓ 成功</span></li></ul></div></div>
+<p class="pnote" style="margin:10px 0 0">买入成功=触发后3日上证上涨；卖出成功=触发后3日上证下跌（躲开下跌）。样本小，成功率只作复盘参考。</p></section>
 <details class="hist"><summary>历史记录（本月 115 条）· 点开看</summary>
 <div class="tools">
 <button class="chip on" data-f="">全部</button><button class="chip" data-f="预警">预警</button>
@@ -129,7 +153,7 @@ const okQ=!s||r.textContent.includes(s);r.style.display=okF&&okQ?'':'none'});
 document.querySelectorAll('.day').forEach(d=>{d.style.display=[...d.querySelectorAll('.row')].some(r=>r.style.display!=='none')?'':'none'})}
 chips.forEach(c=>c.onclick=()=>{chips.forEach(x=>x.classList.remove('on'));c.classList.add('on');f=c.dataset.f;document.querySelectorAll('details.hist').forEach(d=>d.open=true);apply()});
 q.oninput=()=>{document.querySelectorAll('details.hist').forEach(d=>d.open=true);apply()};
-const CUR="2026-12-29 18:11";
+const CUR="2026-12-29 18:30";
 setInterval(async()=>{try{const r=await fetch('data.json?t='+Date.now(),{cache:'no-store'});
 const d=await r.json();if(d.updated&&d.updated!==CUR&&!q.value.trim())location.reload()}catch(e){}},60000);
 
