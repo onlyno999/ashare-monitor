@@ -123,37 +123,52 @@ def events(sigs):
 
 buy_events = events(BUY_SIG)
 sell_events = events(SELL_SIG)
-rounds = []
-for b in buy_events:
-    s = next((x for x in sell_events if (x["date"], x["time"]) > (b["date"], b["time"])), None)
-    if s:
-        chg = (s["_sh"] / b["_sh"] - 1) * 100
-        rounds.append((b, s, chg, chg > 0))
-    else:
-        rounds.append((b, None, None, None))
-done = [r for r in rounds if r[3] is not None]
-ok_n = sum(1 for r in done if r[3])
-rate = f"{ok_n / len(done) * 100:.0f}%" if done else "—"
-avg = f"{sum(r[2] for r in done) / len(done):+.2f}%" if done else "—"
 
-items = ""
-for b, s, chg, ok in reversed(rounds[-10:]):
-    if s:
-        mark = '<span class="u">✓ 成功</span>' if ok else '<span class="d">✗ 失败</span>'
-        items += (f'<li><b>{b["date"][5:]} {b["time"]}</b> 买入 上证{b["_sh"]:.0f} → '
-                  f'<b>{s["date"][5:]} {s["time"]}</b> 卖出 上证{s["_sh"]:.0f}（{chg:+.2f}%）{mark}</li>')
-    else:
-        items += f'<li><b>{b["date"][5:]} {b["time"]}</b> 买入 上证{b["_sh"]:.0f} → 持仓中，未发卖出信号</li>'
+def rounds_of(starts, ends, want_up):
+    out = []
+    for b in starts:
+        s = next((x for x in ends if (x["date"], x["time"]) > (b["date"], b["time"])), None)
+        if s:
+            chg = (s["_sh"] / b["_sh"] - 1) * 100
+            out.append((b, s, chg, chg > 0 if want_up else chg < 0))
+        else:
+            out.append((b, None, None, None))
+    return out
+
+buy_rounds = rounds_of(buy_events, sell_events, True)    # 买入→卖出，涨为成功
+sell_rounds = rounds_of(sell_events, buy_events, False)  # 卖出→下次买入，跌为成功（躲开下跌/低位接回）
+
+def summ(rows):
+    done = [r for r in rows if r[3] is not None]
+    ok = sum(1 for r in done if r[3])
+    rate = f"{ok / len(done) * 100:.0f}%" if done else "—"
+    avg = f"{sum(r[2] for r in done) / len(done):+.2f}%" if done else "—"
+    return done, ok, rate, avg
+
+b_done, b_ok, b_rate, b_avg = summ(buy_rounds)
+s_done, s_ok, s_rate, s_avg = summ(sell_rounds)
+
+def items_of(rows, a, bname, open_txt):
+    items = ""
+    for b, s, chg, ok in reversed(rows[-8:]):
+        if s:
+            mark = '<span class="u">✓ 成功</span>' if ok else '<span class="d">✗ 失败</span>'
+            items += (f'<li><b>{b["date"][5:]} {b["time"]}</b> {a} 上证{b["_sh"]:.0f} → '
+                      f'<b>{s["date"][5:]} {s["time"]}</b> {bname} 上证{s["_sh"]:.0f}（{chg:+.2f}%）{mark}</li>')
+        else:
+            items += f'<li><b>{b["date"][5:]} {b["time"]}</b> {a} 上证{b["_sh"]:.0f} → {open_txt}</li>'
+    return items or "<li>暂无</li>"
 
 stats_html = f"""<section class="picks stats">
-<div class="ph"><h2>信号统计</h2><span class="pdate">口径：买入信号 → 下一次卖出信号，上证涨为成功</span></div>
+<div class="ph"><h2>信号统计</h2><span class="pdate">买入→下一次卖出涨为成功 · 卖出→下一次买入跌为成功</span></div>
 <div class="statgrid">
-<div class="stat buy"><div class="sk">买入→卖出回合</div><div class="sv">{len(done)} 回合</div>
-<div class="sr">成功 {ok_n} · 成功率 <b>{rate}</b></div></div>
-<div class="stat sell"><div class="sk">平均每回合上证涨跌</div><div class="sv">{avg}</div>
-<div class="sr">买入信号 {len(buy_events)} 次 · 卖出信号 {len(sell_events)} 次</div></div></div>
-<div class="evcols" style="grid-template-columns:1fr"><div><b>最近回合</b><ul>{items or "<li>暂无</li>"}</ul></div></div>
-<p class="pnote" style="margin:10px 0 0">从发出买入信号那一刻的上证点位，算到下一次发出卖出信号那一刻：涨了算这一回合成功。样本小，只作复盘参考。</p></section>"""
+<div class="stat buy"><div class="sk">买入成功率</div><div class="sv">{b_rate}</div>
+<div class="sr">{len(b_done)} 回合 · 成功 {b_ok} · 平均 {b_avg}</div></div>
+<div class="stat sell"><div class="sk">卖出成功率</div><div class="sv">{s_rate}</div>
+<div class="sr">{len(s_done)} 回合 · 成功 {s_ok} · 平均 {s_avg}</div></div></div>
+<div class="evcols"><div><b class="u">买入回合（买入→卖出）</b><ul>{items_of(buy_rounds, "买入", "卖出", "持仓中，未发卖出信号")}</ul></div>
+<div><b class="d">卖出回合（卖出→下次买入）</b><ul>{items_of(sell_rounds, "卖出", "买入", "空仓中，未发买入信号")}</ul></div></div>
+<p class="pnote" style="margin:10px 0 0">按上证点位算：发出买入信号到下一次发出卖出信号，涨了算买入成功；发出卖出信号到下一次发出买入信号，跌了算卖出成功（躲开下跌、低位接回）。样本小，只作复盘参考。</p></section>"""
 
 # 推荐/观察面板（picks.json 由监控任务每轮维护）
 picks_html = ""
