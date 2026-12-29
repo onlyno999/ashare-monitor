@@ -170,6 +170,32 @@ stats_html = f"""<section class="picks stats">
 <div><b class="d">卖出回合（卖出→下次买入）</b><ul>{items_of(sell_rounds, "卖出", "买入", "空仓中，未发买入信号")}</ul></div></div>
 <p class="pnote" style="margin:10px 0 0">按上证点位算：发出买入信号到下一次发出卖出信号，涨了算买入成功；发出卖出信号到下一次发出买入信号，跌了算卖出成功（躲开下跌、低位接回）。样本小，只作复盘参考。</p></section>"""
 
+
+# 打板次日溢价统计（daban.py 生成 daban.json）
+daban_html = ""
+try:
+    db = json.load(open(os.path.join(OUT, "daban.json"), encoding="utf-8"))
+    items = ""
+    for r in reversed(db.get("rows", [])[-10:]):
+        if r["next"] is None:
+            items += f'<li><b>{r["date"][5:]}</b> {html.escape(r["name"])} {r["code"]} {r["boards"]}板 → 次日未到期</li>'
+        else:
+            cls = "u" if r["next"] > 0 else "d"
+            tag = "连板" if r["next"] >= 9.8 else ("大面" if r["next"] <= -5 else "")
+            items += (f'<li><b>{r["date"][5:]}</b> {html.escape(r["name"])} {r["code"]} {r["boards"]}板 → '
+                      f'次日 <span class="{cls}">{r["next"]:+.2f}%</span> {tag}</li>')
+    daban_html = f"""<section class="picks stats">
+<div class="ph"><h2>打板统计 · 次日溢价</h2><span class="pdate">涨停收盘买入 → 次日收盘卖出</span></div>
+<div class="statgrid" style="grid-template-columns:repeat(4,1fr)">
+<div class="stat buy"><div class="sk">样本</div><div class="sv">{db["samples"]}</div><div class="sr">梯队代表股</div></div>
+<div class="stat buy"><div class="sk">次日平均溢价</div><div class="sv">{db["avg"]:+.2f}%</div><div class="sr">每笔平均</div></div>
+<div class="stat buy"><div class="sk">成功率</div><div class="sv">{db["win_rate"]}%</div><div class="sr">次日收红</div></div>
+<div class="stat sell"><div class="sk">连板率 / 大面率</div><div class="sv">{db["lianban_rate"]}% / {db["damian_rate"]}%</div><div class="sr">次日涨停 / 跌超5%</div></div></div>
+<div class="evcols" style="grid-template-columns:1fr"><div><b>最近样本</b><ul>{items}</ul></div></div>
+<p class="pnote" style="margin:10px 0 0">样本为监控记录里的连板梯队代表股，代码经公开接口核实、日K取腾讯行情。打板挣的是次日溢价和连板，不是当天那10%。</p></section>"""
+except Exception:
+    daban_html = ""
+
 # 推荐/观察面板（picks.json 由监控任务每轮维护）
 picks_html = ""
 try:
@@ -347,6 +373,7 @@ footer{{text-align:center;color:var(--dim);font-size:12px;margin-top:44px;letter
 {picks_html}
 <div class="cards">{cards}</div>
 {stats_html}
+{daban_html}
 <details class="hist"><summary>历史记录（本月 {len(month_entries)} 条）· 点开看</summary>
 <div class="tools">
 <button class="chip on" data-f="">全部</button><button class="chip" data-f="预警">预警</button>

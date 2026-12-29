@@ -2,8 +2,9 @@
 # A股监控数据同步：重建网页并推送 GitHub。监控任务每轮写完日志后调用。
 set -e
 cd "$(dirname "$0")"
+python3 daban.py || true
 python3 build.py
-git add index.html data.json build.py sync.sh README.md picks.json
+git add index.html data.json build.py sync.sh README.md picks.json daban.py daban.json daban_cache.json
 if git diff --cached --quiet; then
   echo "no changes, skip push"
   exit 0
