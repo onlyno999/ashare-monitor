@@ -114,12 +114,20 @@ try:
                    f'<div class="sb">{html.escape(s.get("boards",""))}</div>'
                    f'<div class="st">{html.escape(s.get("theme",""))}{warn}</div></div>')
     trig = "".join(f"<li>{html.escape(t)}</li>" for t in pk.get("triggers", []))
+    sell = pk.get("sell", False)
+    sc = "#f6465d" if sell else "#8494b3"
+    sstate = "卖出信号已触发 · 卖出 卖出 卖出" if sell else "卖出信号未触发"
+    strig = "".join(f"<li>{html.escape(t)}</li>" for t in pk.get("sell_triggers", []))
+    sell_html = f"""<div class="sellbox" style="--sc:{sc}">
+<div class="sh"><b>卖出信号</b><span class="sstate">{sstate}</span></div>
+<p class="pnote">{html.escape(pk.get("sell_note",""))}</p>
+<div class="trig"><b>卖出触发条件（触发任意一条我当场喊）</b><ul>{strig}</ul></div></div>"""
     picks_html = f"""<section class="picks" style="--pc:{pc}">
 <div class="ph"><h2>推荐方向 · 观察池</h2><span class="pstate">{state}</span><span class="pdate">{pk.get("date","")}</span></div>
 <div class="dirs">{dirs}</div>
 <p class="pnote">{html.escape(pk.get("note",""))}</p>
 <div class="stocks">{stocks}</div>
-<div class="trig"><b>买入触发条件（齐了我当场喊）</b><ul>{trig}</ul></div></section>"""
+<div class="trig"><b>买入触发条件（齐了我当场喊）</b><ul>{trig}</ul></div>{sell_html}</section>"""
 except Exception:
     picks_html = ""
 
@@ -205,6 +213,12 @@ font-size:12px;font-weight:700;padding:1px 11px;letter-spacing:1px}}
 .kind{{color:var(--dim);font-size:12px;letter-spacing:2px}}
 .row p{{color:#c9d3e6;font-size:14px;word-break:break-all}}
 .row p .u{{color:#ff7285;font-weight:700}}.row p .d{{color:#3dd598;font-weight:700}}
+
+
+.sellbox{{margin-top:16px;border:1px solid color-mix(in srgb,var(--sc) 50%,transparent);border-radius:14px;padding:14px 16px 10px;background:color-mix(in srgb,var(--sc) 7%,transparent)}}
+.sh{{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}}
+.sh b{{font-size:16px;letter-spacing:2px}}
+.sstate{{color:var(--sc);border:1px solid var(--sc);border-radius:999px;font-size:12px;font-weight:800;padding:2px 12px;letter-spacing:1px}}
 
 .picks{{background:linear-gradient(160deg,#141c2e,#0e1420);border:1px solid color-mix(in srgb,var(--pc) 45%,transparent);
 border-radius:18px;padding:20px 20px 16px;margin:22px 0 6px;box-shadow:0 12px 30px #00000055}}
