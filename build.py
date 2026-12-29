@@ -94,8 +94,10 @@ if latest:
         cls = "up" if pct.startswith("+") else ("down" if pct.startswith("-") else "")
         cards += f'<div class="card"><div class="k">{name}</div><div class="v {cls}">{val}</div><div class="p {cls}">{pct}</div></div>'
 
+cur_month = entries[0]["date"][:7] if entries else ""
+month_entries = [e for e in entries if e["date"].startswith(cur_month)]
 days = {}
-for e in entries:
+for e in month_entries:
     days.setdefault(e["date"], []).append(e)
 
 
@@ -244,7 +246,7 @@ footer{{text-align:center;color:var(--dim);font-size:12px;margin-top:44px;letter
 <div class="hero"><div class="lab">当 前 纪 律 结 论</div><div class="sig">{html.escape(sig)}</div>
 <div class="when">{latest["date"]} {latest["time"]} · {latest["kind"]}监控</div>
 <div class="motto">信号<b>我叫</b>，决定<b>你做</b></div></div>
-<div class="strip"><span>共 <b>{len(entries)}</b> 条记录</span><span>历史预警 <b>{warn}</b> 次</span>
+<div class="strip"><span>本月 <b>{len(month_entries)}</b> 条 · 历史共 {len(entries)} 条</span><span>历史预警 <b>{warn}</b> 次</span>
 <span>买入/机会 <b>{buy}</b> 次</span><span class="rdots" title="最近30条结论">{recent}</span></div>
 <div class="cards">{cards}</div>
 {picks_html}
