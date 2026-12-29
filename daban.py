@@ -83,11 +83,14 @@ for (date, name), boards in sorted(samples.items()):
         continue
     kl = kline(code)
     idx = next((i for i, r in enumerate(kl) if r[0] == date), None)
+    buy_price = round(kl[idx][1], 2) if idx is not None else None
     if idx is None or idx + 1 >= len(kl):
-        rows.append({"date": date, "name": name, "code": code, "boards": boards, "next": None})
+        rows.append({"date": date, "name": name, "code": code, "boards": boards,
+                     "buy_price": buy_price, "next": None})
         continue
     chg = (kl[idx + 1][1] / kl[idx][1] - 1) * 100
     rows.append({"date": date, "name": name, "code": code, "boards": boards,
+                 "buy_price": buy_price, "sell_price": round(kl[idx + 1][1], 2),
                  "next_date": kl[idx + 1][0], "next": round(chg, 2)})
 
 json.dump(cache, open(CACHE, "w"), ensure_ascii=False)

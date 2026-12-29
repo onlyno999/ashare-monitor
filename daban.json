@@ -10,6 +10,8 @@
    "name": "证通电子",
    "code": "002197",
    "boards": 5,
+   "buy_price": 9.39,
+   "sell_price": 10.33,
    "next_date": "2026-12-02",
    "next": 10.01
   },
@@ -18,6 +20,8 @@
    "name": "常山北明",
    "code": "000158",
    "boards": 5,
+   "buy_price": 20.33,
+   "sell_price": 22.36,
    "next_date": "2026-12-03",
    "next": 9.99
   },
@@ -26,6 +30,8 @@
    "name": "证通电子",
    "code": "002197",
    "boards": 6,
+   "buy_price": 10.33,
+   "sell_price": 9.73,
    "next_date": "2026-12-03",
    "next": -5.81
   },
@@ -34,6 +40,8 @@
    "name": "嘉环科技",
    "code": "603206",
    "boards": 2,
+   "buy_price": 18.47,
+   "sell_price": 16.62,
    "next_date": "2026-12-04",
    "next": -10.02
   },
@@ -42,6 +50,8 @@
    "name": "常山北明",
    "code": "000158",
    "boards": 7,
+   "buy_price": 22.36,
+   "sell_price": 24.19,
    "next_date": "2026-12-04",
    "next": 8.18
   },
@@ -50,6 +60,8 @@
    "name": "红太阳",
    "code": "000525",
    "boards": 3,
+   "buy_price": 5.7,
+   "sell_price": 5.24,
    "next_date": "2026-12-04",
    "next": -8.07
   },
@@ -58,6 +70,8 @@
    "name": "华映科技",
    "code": "000536",
    "boards": 5,
+   "buy_price": 4.37,
+   "sell_price": 4.49,
    "next_date": "2026-12-08",
    "next": 2.75
   },
@@ -66,6 +80,8 @@
    "name": "格尔软件",
    "code": "603232",
    "boards": 5,
+   "buy_price": 21.31,
+   "sell_price": 21.86,
    "next_date": "2026-12-08",
    "next": 2.58
   },
@@ -74,6 +90,8 @@
    "name": "神州信息",
    "code": "000555",
    "boards": 4,
+   "buy_price": 12.98,
+   "sell_price": 13.42,
    "next_date": "2026-12-08",
    "next": 3.39
   },
@@ -82,6 +100,8 @@
    "name": "华映科技",
    "code": "000536",
    "boards": 4,
+   "buy_price": 4.49,
+   "sell_price": 4.04,
    "next_date": "2026-12-09",
    "next": -10.02
   },
@@ -90,6 +110,8 @@
    "name": "证通电子",
    "code": "002197",
    "boards": 6,
+   "buy_price": 11.36,
+   "sell_price": 11.0,
    "next_date": "2026-12-09",
    "next": -3.17
   },
@@ -98,6 +120,8 @@
    "name": "电科网安",
    "code": "002268",
    "boards": 5,
+   "buy_price": 22.51,
+   "sell_price": 23.4,
    "next_date": "2026-12-10",
    "next": 3.95
   },
@@ -106,6 +130,8 @@
    "name": "神州信息",
    "code": "000555",
    "boards": 5,
+   "buy_price": 14.76,
+   "sell_price": 15.21,
    "next_date": "2026-12-10",
    "next": 3.05
   },
@@ -114,6 +140,8 @@
    "name": "西安饮食",
    "code": "000721",
    "boards": 3,
+   "buy_price": 7.55,
+   "sell_price": 8.31,
    "next_date": "2026-12-10",
    "next": 10.07
   },
@@ -122,6 +150,8 @@
    "name": "二六三",
    "code": "002467",
    "boards": 3,
+   "buy_price": 5.58,
+   "sell_price": 5.26,
    "next_date": "2026-12-11",
    "next": -5.73
   },
@@ -130,6 +160,8 @@
    "name": "西安饮食",
    "code": "000721",
    "boards": 4,
+   "buy_price": 8.31,
+   "sell_price": 9.14,
    "next_date": "2026-12-11",
    "next": 9.99
   },
@@ -138,6 +170,8 @@
    "name": "银宝山新",
    "code": "002786",
    "boards": 4,
+   "buy_price": 7.74,
+   "sell_price": 7.89,
    "next_date": "2026-12-11",
    "next": 1.94
   },
@@ -146,6 +180,8 @@
    "name": "西安饮食",
    "code": "000721",
    "boards": 6,
+   "buy_price": 10.05,
+   "sell_price": 9.97,
    "next_date": "2026-12-15",
    "next": -0.8
   },
@@ -154,6 +190,8 @@
    "name": "华新精科",
    "code": "603370",
    "boards": 5,
+   "buy_price": 36.58,
+   "sell_price": 34.96,
    "next_date": "2026-12-16",
    "next": -4.43
   },
@@ -162,6 +200,7 @@
    "name": "广宇集团",
    "code": "002133",
    "boards": 2,
+   "buy_price": null,
    "next": null
   },
   {
@@ -169,6 +208,8 @@
    "name": "电科芯片",
    "code": "600877",
    "boards": 3,
+   "buy_price": 13.7,
+   "sell_price": 14.16,
    "next_date": "2026-12-18",
    "next": 3.36
   },
@@ -177,6 +218,8 @@
    "name": "国光电器",
    "code": "002045",
    "boards": 3,
+   "buy_price": 13.46,
+   "sell_price": 14.81,
    "next_date": "2026-12-21",
    "next": 10.03
   },
@@ -185,6 +228,7 @@
    "name": "汇源通信",
    "code": "000586",
    "boards": 3,
+   "buy_price": null,
    "next": null
   },
   {
@@ -192,6 +236,8 @@
    "name": "国光电器",
    "code": "002045",
    "boards": 4,
+   "buy_price": 14.81,
+   "sell_price": 13.33,
    "next_date": "2026-12-22",
    "next": -9.99
   },
@@ -200,6 +246,8 @@
    "name": "粤宏远A",
    "code": "000573",
    "boards": 4,
+   "buy_price": 6.14,
+   "sell_price": 6.75,
    "next_date": "2026-12-23",
    "next": 9.93
   },
@@ -208,6 +256,8 @@
    "name": "嘉美包装",
    "code": "002969",
    "boards": 3,
+   "buy_price": 9.54,
+   "sell_price": 10.49,
    "next_date": "2026-12-24",
    "next": 9.96
   },
@@ -216,6 +266,8 @@
    "name": "粤宏远A",
    "code": "000573",
    "boards": 5,
+   "buy_price": 6.75,
+   "sell_price": 7.36,
    "next_date": "2026-12-24",
    "next": 9.04
   },
@@ -224,6 +276,7 @@
    "name": "广东鸿图",
    "code": "002101",
    "boards": 4,
+   "buy_price": null,
    "next": null
   },
   {
@@ -231,6 +284,8 @@
    "name": "天融信",
    "code": "002212",
    "boards": 3,
+   "buy_price": 9.32,
+   "sell_price": 10.25,
    "next_date": "2026-12-29",
    "next": 9.98
   },
@@ -239,6 +294,7 @@
    "name": "天融信",
    "code": "002212",
    "boards": 4,
+   "buy_price": 10.25,
    "next": null
   }
  ]
