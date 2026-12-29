@@ -222,6 +222,14 @@ font-size:12px;font-weight:700;padding:1px 11px;letter-spacing:1px}}
 .sh b{{font-size:16px;letter-spacing:2px}}
 .sstate{{color:var(--sc);border:1px solid var(--sc);border-radius:999px;font-size:12px;font-weight:800;padding:2px 12px;letter-spacing:1px}}
 
+
+.hist{{margin-top:26px}}
+.hist summary{{cursor:pointer;list-style:none;text-align:center;color:#c6cede;background:var(--panel);
+border:1px solid var(--line);border-radius:999px;padding:10px 18px;font-size:14px;letter-spacing:2px}}
+.hist summary::-webkit-details-marker{{display:none}}
+.hist summary:hover{{border-color:#3d5484;color:#fff}}
+.hist[open] summary{{margin-bottom:6px}}
+
 .picks{{background:linear-gradient(160deg,#141c2e,#0e1420);border:1px solid color-mix(in srgb,var(--pc) 45%,transparent);
 border-radius:18px;padding:20px 20px 16px;margin:22px 0 6px;box-shadow:0 12px 30px #00000055}}
 .ph{{display:flex;align-items:center;gap:12px;flex-wrap:wrap}}
@@ -248,14 +256,16 @@ footer{{text-align:center;color:var(--dim);font-size:12px;margin-top:44px;letter
 <div class="motto">信号<b>我叫</b>，决定<b>你做</b></div></div>
 <div class="strip"><span>本月 <b>{len(month_entries)}</b> 条 · 历史共 {len(entries)} 条</span><span>历史预警 <b>{warn}</b> 次</span>
 <span>买入/机会 <b>{buy}</b> 次</span><span class="rdots" title="最近30条结论">{recent}</span></div>
-<div class="cards">{cards}</div>
 {picks_html}
+<div class="cards">{cards}</div>
+<details class="hist"><summary>历史记录（本月 {len(month_entries)} 条）· 点开看</summary>
 <div class="tools">
 <button class="chip on" data-f="">全部</button><button class="chip" data-f="预警">预警</button>
 <button class="chip" data-f="空仓">空仓</button><button class="chip" data-f="中性">中性</button>
 <button class="chip" data-f="买入">买入/机会</button>
 <input id="q" placeholder="搜索题材、个股、数字…"></div>
 {sections}
+</details>
 <footer>公开数据或有延迟，仅供复盘参考，不构成投资建议</footer>
 </div><script>
 document.querySelectorAll('.row p').forEach(p=>{{p.innerHTML=p.innerHTML
