@@ -258,7 +258,7 @@ footer{{text-align:center;color:var(--dim);font-size:12px;margin-top:44px;letter
 <span>买入/机会 <b>{buy}</b> 次</span><span class="rdots" title="最近30条结论">{recent}</span></div>
 {picks_html}
 <div class="cards">{cards}</div>
-<details class="hist"><summary>历史记录（本月 {len(month_entries)} 条）· 点开看</summary>
+<details class="hist" open><summary>历史记录（本月 {len(month_entries)} 条）· 点此折叠</summary>
 <div class="tools">
 <button class="chip on" data-f="">全部</button><button class="chip" data-f="预警">预警</button>
 <button class="chip" data-f="空仓">空仓</button><button class="chip" data-f="中性">中性</button>
