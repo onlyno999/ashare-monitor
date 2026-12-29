@@ -121,47 +121,39 @@ def events(sigs):
         prev = cur
     return out
 
-def judge(ev_list, want_up):
-    rows = []
-    for e in ev_list:
-        from datetime import date as _d, timedelta as _td
-        y, m, d = map(int, e["date"].split("-"))
-        target = (_d(y, m, d) + _td(days=3)).isoformat()
-        fut = next((x for x in chrono if x["date"] >= target and x["_sh"]), None)
-        if fut:
-            chg = (fut["_sh"] / e["_sh"] - 1) * 100
-            ok = chg > 0 if want_up else chg < 0
-            rows.append((e, fut, chg, ok))
-        else:
-            rows.append((e, None, None, None))
-    done = [r for r in rows if r[3] is not None]
-    rate = f"{sum(1 for r in done if r[3]) / len(done) * 100:.0f}%" if done else "—"
-    return rows, len(done), sum(1 for r in done if r[3]), rate
+buy_events = events(BUY_SIG)
+sell_events = events(SELL_SIG)
+rounds = []
+for b in buy_events:
+    s = next((x for x in sell_events if (x["date"], x["time"]) > (b["date"], b["time"])), None)
+    if s:
+        chg = (s["_sh"] / b["_sh"] - 1) * 100
+        rounds.append((b, s, chg, chg > 0))
+    else:
+        rounds.append((b, None, None, None))
+done = [r for r in rounds if r[3] is not None]
+ok_n = sum(1 for r in done if r[3])
+rate = f"{ok_n / len(done) * 100:.0f}%" if done else "—"
+avg = f"{sum(r[2] for r in done) / len(done):+.2f}%" if done else "—"
 
-buy_rows, buy_done, buy_ok, buy_rate = judge(events(BUY_SIG), True)
-sell_rows, sell_done, sell_ok, sell_rate = judge(events(SELL_SIG), False)
-
-def ev_list(rows, label):
-    items = ""
-    for e, fut, chg, ok in reversed(rows[-8:]):
-        if fut:
-            mark = '<span class="u">✓ 成功</span>' if ok else '<span class="d">✗ 失败</span>'
-            detail = f'上证 {e["_sh"]:.0f} → {fut["date"][5:]} {fut["_sh"]:.0f}（{chg:+.2f}%）{mark}'
-        else:
-            detail = f'上证 {e["_sh"]:.0f} → 未到期'
-        items += f'<li><b>{e["date"][5:]} {e["time"]}</b> {label} · {detail}</li>'
-    return items or "<li>暂无</li>"
+items = ""
+for b, s, chg, ok in reversed(rounds[-10:]):
+    if s:
+        mark = '<span class="u">✓ 成功</span>' if ok else '<span class="d">✗ 失败</span>'
+        items += (f'<li><b>{b["date"][5:]} {b["time"]}</b> 买入 上证{b["_sh"]:.0f} → '
+                  f'<b>{s["date"][5:]} {s["time"]}</b> 卖出 上证{s["_sh"]:.0f}（{chg:+.2f}%）{mark}</li>')
+    else:
+        items += f'<li><b>{b["date"][5:]} {b["time"]}</b> 买入 上证{b["_sh"]:.0f} → 持仓中，未发卖出信号</li>'
 
 stats_html = f"""<section class="picks stats">
-<div class="ph"><h2>信号统计</h2><span class="pdate">口径：触发后3日上证涨跌判定</span></div>
+<div class="ph"><h2>信号统计</h2><span class="pdate">口径：买入信号 → 下一次卖出信号，上证涨为成功</span></div>
 <div class="statgrid">
-<div class="stat buy"><div class="sk">买入信号</div><div class="sv">{len(buy_rows)} 次</div>
-<div class="sr">已判定 {buy_done} · 成功 {buy_ok} · 成功率 <b>{buy_rate}</b></div></div>
-<div class="stat sell"><div class="sk">卖出信号</div><div class="sv">{len(sell_rows)} 次</div>
-<div class="sr">已判定 {sell_done} · 成功 {sell_ok} · 成功率 <b>{sell_rate}</b></div></div></div>
-<div class="evcols"><div><b class="u">最近买入信号</b><ul>{ev_list(buy_rows, "买入")}</ul></div>
-<div><b class="d">最近卖出信号</b><ul>{ev_list(sell_rows, "卖出")}</ul></div></div>
-<p class="pnote" style="margin:10px 0 0">买入成功=触发后3日上证上涨；卖出成功=触发后3日上证下跌（躲开下跌）。样本小，成功率只作复盘参考。</p></section>"""
+<div class="stat buy"><div class="sk">买入→卖出回合</div><div class="sv">{len(done)} 回合</div>
+<div class="sr">成功 {ok_n} · 成功率 <b>{rate}</b></div></div>
+<div class="stat sell"><div class="sk">平均每回合上证涨跌</div><div class="sv">{avg}</div>
+<div class="sr">买入信号 {len(buy_events)} 次 · 卖出信号 {len(sell_events)} 次</div></div></div>
+<div class="evcols" style="grid-template-columns:1fr"><div><b>最近回合</b><ul>{items or "<li>暂无</li>"}</ul></div></div>
+<p class="pnote" style="margin:10px 0 0">从发出买入信号那一刻的上证点位，算到下一次发出卖出信号那一刻：涨了算这一回合成功。样本小，只作复盘参考。</p></section>"""
 
 # 推荐/观察面板（picks.json 由监控任务每轮维护）
 picks_html = ""
