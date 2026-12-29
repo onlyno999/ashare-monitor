@@ -167,7 +167,7 @@ page = f"""<!DOCTYPE html>
 <style>
 *{{box-sizing:border-box;margin:0}}
 :root{{--bg:#080b11;--panel:#0e1420;--panel2:#111a2b;--line:#1c2740;--txt:#e8ecf5;--mut:#8494b3;--dim:#55637f}}
-body{{background:radial-gradient(1100px 520px at 50% -160px,{lc}30,transparent 65%),var(--bg);color:var(--txt);
+body{{overflow-x:hidden;background:radial-gradient(1100px 520px at 50% -160px,{lc}30,transparent 65%),var(--bg);color:var(--txt);
 font:15px/1.7 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;padding:0 16px 70px}}
 .wrap{{max-width:920px;margin:auto}}
 nav{{position:sticky;top:0;z-index:9;display:flex;justify-content:space-between;align-items:center;
@@ -184,7 +184,7 @@ text-shadow:0 0 42px {lc}70;margin:6px 0 2px}}
 .strip b{{color:var(--txt);font-size:16px}}
 .rdots{{display:flex;gap:4px;align-items:center}}
 .rdot{{width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 6px var(--c)}}
-.cards{{display:grid;grid-template-columns:repeat(auto-fit,minmax(122px,1fr));gap:12px;margin:26px 0 8px}}
+.cards{{display:grid;grid-template-columns:repeat(auto-fit,minmax(102px,1fr));gap:12px;margin:26px 0 8px}}
 .card{{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);
 border-radius:16px;padding:16px 10px 13px;text-align:center;box-shadow:0 10px 26px #00000055}}
 .card .k{{color:var(--mut);font-size:12px;letter-spacing:2px}}
@@ -243,8 +243,8 @@ border-radius:18px;padding:20px 20px 16px;margin:22px 0 6px;box-shadow:0 12px 30
 .pdate{{color:var(--dim);font-size:12px;margin-left:auto}}
 .dirs{{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 8px}}
 .dir{{background:#2b3a5c;color:#dbe6ff;border-radius:999px;padding:4px 14px;font-size:13px;font-weight:700}}
-.pnote{{color:#aebad2;font-size:13px;margin-bottom:14px}}
-.stocks{{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}}
+.pnote{{color:#aebad2;font-size:13px;margin-bottom:14px;word-break:break-all}}
+.stocks{{display:grid;grid-template-columns:repeat(auto-fill,minmax(146px,1fr));gap:10px}}
 .stock{{background:#0b111e;border:1px solid var(--line);border-radius:12px;padding:12px 14px}}
 .sn{{font-size:16px;font-weight:800}}.code{{color:var(--mut);font-size:12px;font-weight:400;margin-left:8px;font-variant-numeric:tabular-nums}}
 .sb{{color:var(--pc);font-weight:800;font-size:13px;margin:2px 0}}
