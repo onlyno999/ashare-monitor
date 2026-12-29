@@ -146,6 +146,11 @@ for date in sorted(days, reverse=True):
                  f'<p>{html.escape(e["text"])}</p></article>')
     sections += f'<section class="day"><h2><span>{date}</span><i>{len(days[date])} 条</i></h2><div class="rail">{rows}</div></section>'
 
+parts = sections.split('<section class="day">')
+if len(parts) > 2:
+    sections = ('<section class="day">' + parts[1] +
+                f'<details class="hist"><summary>展开本月其余 {len(month_entries)} 条 · 点开看全部</summary>' +
+                "".join('<section class="day">' + p for p in parts[2:]) + '</details>')
 sig = latest["signal"] if latest else "—"
 lc = color(sig)
 from collections import Counter
@@ -258,14 +263,12 @@ footer{{text-align:center;color:var(--dim);font-size:12px;margin-top:44px;letter
 <span>买入/机会 <b>{buy}</b> 次</span><span class="rdots" title="最近30条结论">{recent}</span></div>
 {picks_html}
 <div class="cards">{cards}</div>
-<details class="hist" open><summary>历史记录（本月 {len(month_entries)} 条）· 点此折叠</summary>
 <div class="tools">
 <button class="chip on" data-f="">全部</button><button class="chip" data-f="预警">预警</button>
 <button class="chip" data-f="空仓">空仓</button><button class="chip" data-f="中性">中性</button>
 <button class="chip" data-f="买入">买入/机会</button>
 <input id="q" placeholder="搜索题材、个股、数字…"></div>
 {sections}
-</details>
 <footer>公开数据或有延迟，仅供复盘参考，不构成投资建议</footer>
 </div><script>
 document.querySelectorAll('.row p').forEach(p=>{{p.innerHTML=p.innerHTML
@@ -276,8 +279,8 @@ function apply(){{const s=q.value.trim();document.querySelectorAll('.row').forEa
 const okF=!f||r.dataset.sig.includes(f)||(f==='买入'&&r.dataset.sig.includes('机会'));
 const okQ=!s||r.textContent.includes(s);r.style.display=okF&&okQ?'':'none'}});
 document.querySelectorAll('.day').forEach(d=>{{d.style.display=[...d.querySelectorAll('.row')].some(r=>r.style.display!=='none')?'':'none'}})}}
-chips.forEach(c=>c.onclick=()=>{{chips.forEach(x=>x.classList.remove('on'));c.classList.add('on');f=c.dataset.f;apply()}});
-q.oninput=apply;
+chips.forEach(c=>c.onclick=()=>{{chips.forEach(x=>x.classList.remove('on'));c.classList.add('on');f=c.dataset.f;document.querySelectorAll('details.hist').forEach(d=>d.open=true);apply()}});
+q.oninput=()=>{{document.querySelectorAll('details.hist').forEach(d=>d.open=true);apply()}};
 </script></body></html>"""
 
 with open(os.path.join(OUT, "index.html"), "w", encoding="utf-8") as f:
