@@ -120,9 +120,14 @@ try:
     sc = "#f6465d" if sell else "#8494b3"
     sstate = "卖出信号已触发 · 卖出 卖出 卖出" if sell else "卖出信号未触发"
     strig = "".join(f"<li>{html.escape(t)}</li>" for t in pk.get("sell_triggers", []))
+    sstocks = "".join(
+        f'<div class="stock"><div class="sn">{html.escape(s["name"])}<span class="code">{html.escape(s["code"])}</span></div>'
+        f'<div class="st">{html.escape(s.get("reason",""))}</div></div>'
+        for s in pk.get("sell_stocks", []))
+    sstocks_html = f'<div class="stocks" style="margin:10px 0 4px">{sstocks}</div>' if sstocks else ""
     sell_html = f"""<div class="sellbox" style="--sc:{sc}">
-<div class="sh"><b>卖出信号</b><span class="sstate">{sstate}</span></div>
-<p class="pnote">{html.escape(pk.get("sell_note",""))}</p>
+<div class="sh"><b>卖出信号 · 卖出机会</b><span class="sstate">{sstate}</span></div>
+<p class="pnote">{html.escape(pk.get("sell_note",""))}</p>{sstocks_html}
 <div class="trig"><b>卖出触发条件（触发任意一条我当场喊）</b><ul>{strig}</ul></div></div>"""
     picks_html = f"""<section class="picks" style="--pc:{pc}">
 <div class="ph"><h2>推荐方向 · 观察池</h2><span class="pstate">{state}</span><span class="pdate">{pk.get("date","")}</span></div>
