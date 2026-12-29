@@ -1,9 +1,9 @@
 {
- "samples": 48,
- "avg": 3.98,
- "win_rate": 75,
- "lianban_rate": 44,
- "damian_rate": 15,
+ "samples": 58,
+ "avg": 4.11,
+ "win_rate": 76,
+ "lianban_rate": 43,
+ "damian_rate": 14,
  "rows": [
   {
    "date": "2026-12-01",
@@ -154,7 +154,8 @@
    "name": "华新精科",
    "code": "603370",
    "boards": 5,
-   "next": null
+   "next_date": "2026-12-16",
+   "next": -4.43
   },
   {
    "date": "2026-12-17",
@@ -199,21 +200,24 @@
    "name": "粤宏远A",
    "code": "000573",
    "boards": 4,
-   "next": null
+   "next_date": "2026-12-23",
+   "next": 9.93
   },
   {
    "date": "2026-12-23",
    "name": "嘉美包装",
    "code": "002969",
    "boards": 3,
-   "next": null
+   "next_date": "2026-12-24",
+   "next": 9.96
   },
   {
    "date": "2026-12-23",
    "name": "粤宏远A",
    "code": "000573",
    "boards": 5,
-   "next": null
+   "next_date": "2026-12-24",
+   "next": 9.04
   },
   {
    "date": "2026-12-25",

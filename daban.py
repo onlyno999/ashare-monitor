@@ -48,6 +48,8 @@ def kline(code):
         rows = [[r[0], float(r[2])] for r in raw]  # 日期, 收盘
     except Exception:
         pass
+    if not rows and cache["klines"].get(code, {}).get("rows"):
+        return cache["klines"][code]["rows"]
     from datetime import datetime, timezone, timedelta
     cache["klines"][code] = {"until": rows[-1][0] if rows else "", "rows": rows,
                              "fetched": datetime.now(timezone(timedelta(hours=8))).strftime("%Y-%m-%d")}
