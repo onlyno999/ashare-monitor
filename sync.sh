@@ -3,7 +3,7 @@
 set -e
 cd "$(dirname "$0")"
 python3 build.py
-git add index.html data.json build.py sync.sh README.md
+git add index.html data.json build.py sync.sh README.md picks.json
 if git diff --cached --quiet; then
   echo "no changes, skip push"
   exit 0

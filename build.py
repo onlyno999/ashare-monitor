@@ -98,6 +98,31 @@ days = {}
 for e in entries:
     days.setdefault(e["date"], []).append(e)
 
+
+# 推荐/观察面板（picks.json 由监控任务每轮维护）
+picks_html = ""
+try:
+    pk = json.load(open(os.path.join(OUT, "picks.json"), encoding="utf-8"))
+    pc = "#2ebd85" if pk.get("buy") else "#f0b90b"
+    state = "买入信号已触发" if pk.get("buy") else "暂无买入信号 · 观察池"
+    dirs = "".join(f'<span class="dir">{html.escape(d)}</span>' for d in pk.get("direction", []))
+    stocks = ""
+    for s in pk.get("stocks", []):
+        warn = f'<i>{html.escape(s["warn"])}</i>' if s.get("warn") else ""
+        stocks += (f'<div class="stock"><div class="sn">{html.escape(s["name"])}'
+                   f'<span class="code">{html.escape(s["code"])}</span></div>'
+                   f'<div class="sb">{html.escape(s.get("boards",""))}</div>'
+                   f'<div class="st">{html.escape(s.get("theme",""))}{warn}</div></div>')
+    trig = "".join(f"<li>{html.escape(t)}</li>" for t in pk.get("triggers", []))
+    picks_html = f"""<section class="picks" style="--pc:{pc}">
+<div class="ph"><h2>推荐方向 · 观察池</h2><span class="pstate">{state}</span><span class="pdate">{pk.get("date","")}</span></div>
+<div class="dirs">{dirs}</div>
+<p class="pnote">{html.escape(pk.get("note",""))}</p>
+<div class="stocks">{stocks}</div>
+<div class="trig"><b>买入触发条件（齐了我当场喊）</b><ul>{trig}</ul></div></section>"""
+except Exception:
+    picks_html = ""
+
 sections = ""
 for date in sorted(days, reverse=True):
     rows = ""
@@ -180,6 +205,23 @@ font-size:12px;font-weight:700;padding:1px 11px;letter-spacing:1px}}
 .kind{{color:var(--dim);font-size:12px;letter-spacing:2px}}
 .row p{{color:#c9d3e6;font-size:14px;word-break:break-all}}
 .row p .u{{color:#ff7285;font-weight:700}}.row p .d{{color:#3dd598;font-weight:700}}
+
+.picks{{background:linear-gradient(160deg,#141c2e,#0e1420);border:1px solid color-mix(in srgb,var(--pc) 45%,transparent);
+border-radius:18px;padding:20px 20px 16px;margin:22px 0 6px;box-shadow:0 12px 30px #00000055}}
+.ph{{display:flex;align-items:center;gap:12px;flex-wrap:wrap}}
+.ph h2{{font-size:19px;letter-spacing:2px}}
+.pstate{{color:var(--pc);border:1px solid var(--pc);border-radius:999px;font-size:12px;font-weight:700;padding:2px 12px;letter-spacing:1px}}
+.pdate{{color:var(--dim);font-size:12px;margin-left:auto}}
+.dirs{{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 8px}}
+.dir{{background:#2b3a5c;color:#dbe6ff;border-radius:999px;padding:4px 14px;font-size:13px;font-weight:700}}
+.pnote{{color:#aebad2;font-size:13px;margin-bottom:14px}}
+.stocks{{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}}
+.stock{{background:#0b111e;border:1px solid var(--line);border-radius:12px;padding:12px 14px}}
+.sn{{font-size:16px;font-weight:800}}.code{{color:var(--mut);font-size:12px;font-weight:400;margin-left:8px;font-variant-numeric:tabular-nums}}
+.sb{{color:var(--pc);font-weight:800;font-size:13px;margin:2px 0}}
+.st{{color:var(--mut);font-size:12px}}.st i{{display:block;font-style:normal;color:#f0b90b;margin-top:2px}}
+.trig{{margin-top:16px;border-top:1px dashed var(--line);padding-top:12px;color:#aebad2;font-size:13px}}
+.trig b{{color:var(--txt)}}.trig ul{{margin:6px 0 0 18px}}.trig li{{margin:2px 0}}
 footer{{text-align:center;color:var(--dim);font-size:12px;margin-top:44px;letter-spacing:1px}}
 @media(max-width:600px){{.hero{{padding-top:30px}}.rail{{padding-left:20px}}.dot{{left:-19px}}
 .row{{padding:12px 14px}}nav span{{display:none}}}}
@@ -191,6 +233,7 @@ footer{{text-align:center;color:var(--dim);font-size:12px;margin-top:44px;letter
 <div class="strip"><span>共 <b>{len(entries)}</b> 条记录</span><span>历史预警 <b>{warn}</b> 次</span>
 <span>买入/机会 <b>{buy}</b> 次</span><span class="rdots" title="最近30条结论">{recent}</span></div>
 <div class="cards">{cards}</div>
+{picks_html}
 <div class="tools">
 <button class="chip on" data-f="">全部</button><button class="chip" data-f="预警">预警</button>
 <button class="chip" data-f="空仓">空仓</button><button class="chip" data-f="中性">中性</button>
