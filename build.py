@@ -379,7 +379,6 @@ footer{{text-align:center;color:var(--dim);font-size:12px;margin-top:44px;letter
 {picks_html}
 <div class="cards">{cards}</div>
 {daban_html}
-{stats_html}
 <details class="hist"><summary>历史记录（本月 {len(month_entries)} 条）· 点开看</summary>
 <div class="tools">
 <button class="chip on" data-f="">全部</button><button class="chip" data-f="预警">预警</button>
