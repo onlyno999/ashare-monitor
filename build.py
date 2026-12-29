@@ -255,7 +255,7 @@ footer{{text-align:center;color:var(--dim);font-size:12px;margin-top:44px;letter
 @media(max-width:600px){{.hero{{padding-top:30px}}.rail{{padding-left:20px}}.dot{{left:-19px}}
 .row{{padding:12px 14px}}nav span{{display:none}}}}
 </style></head><body><div class="wrap">
-<nav><b>A股盘面监控</b><span>纪律信号台 · 更新于 {now} 北京时间</span></nav>
+<nav><b>A股盘面监控</b><span>纪律信号台 · 更新于 {now} 北京时间 · 自动刷新</span></nav>
 <div class="hero"><div class="lab">当 前 纪 律 结 论</div><div class="sig">{html.escape(sig)}</div>
 <div class="when">{latest["date"]} {latest["time"]} · {latest["kind"]}监控</div>
 <div class="motto">信号<b>我叫</b>，决定<b>你做</b></div></div>
@@ -283,6 +283,10 @@ const okQ=!s||r.textContent.includes(s);r.style.display=okF&&okQ?'':'none'}});
 document.querySelectorAll('.day').forEach(d=>{{d.style.display=[...d.querySelectorAll('.row')].some(r=>r.style.display!=='none')?'':'none'}})}}
 chips.forEach(c=>c.onclick=()=>{{chips.forEach(x=>x.classList.remove('on'));c.classList.add('on');f=c.dataset.f;document.querySelectorAll('details.hist').forEach(d=>d.open=true);apply()}});
 q.oninput=()=>{{document.querySelectorAll('details.hist').forEach(d=>d.open=true);apply()}};
+const CUR="{now}";
+setInterval(async()=>{{try{{const r=await fetch('data.json?t='+Date.now(),{{cache:'no-store'}});
+const d=await r.json();if(d.updated&&d.updated!==CUR&&!q.value.trim())location.reload()}}catch(e){{}}}},60000);
+
 </script></body></html>"""
 
 with open(os.path.join(OUT, "index.html"), "w", encoding="utf-8") as f:
