@@ -1,8 +1,8 @@
 {
- "samples": 65,
- "avg": 4.07,
+ "samples": 66,
+ "avg": 4.04,
  "win_rate": 74,
- "lianban_rate": 43,
+ "lianban_rate": 42,
  "damian_rate": 12,
  "rows": [
   {
@@ -291,7 +291,9 @@
    "code": "002212",
    "boards": 4,
    "buy_price": 10.25,
-   "next": null
+   "sell_price": 10.43,
+   "next_date": "2026-12-30",
+   "next": 1.76
   },
   {
    "date": "2026-12-30",
