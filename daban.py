@@ -77,6 +77,11 @@ for path in sorted(glob.glob(os.path.join(MEM, "20*.md"))):
             if key not in samples or int(boards) > samples[key]:
                 samples[key] = int(boards)
 
+# 只统计当月（用户2027-01-01亲令）：买入日在当月的样本才进统计，跨月自动清零重算
+from datetime import datetime, timezone, timedelta
+CUR_MONTH = datetime.now(timezone(timedelta(hours=8))).strftime("%Y-%m")
+samples = {k: v for k, v in samples.items() if k[0][:7] == CUR_MONTH}
+
 rows = []
 for (date, name), boards in sorted(samples.items()):
     code = resolve_code(name)

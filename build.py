@@ -190,7 +190,7 @@ try:
             sp = f'<b>卖出价 {r["sell_price"]:.2f}元</b> ' if r.get("sell_price") is not None else ""
             right += (f'<li><b>{r["next_date"][5:]}</b> 卖出 {sp}<span class="{cls}">{r["next"]:+.2f}%</span> {tag} {mark}</li>')
     daban_html = f"""<section class="picks stats">
-<div class="ph"><h2>打板统计</h2><span class="pdate">今天涨停买入 → 明天卖出，后天就出结果</span></div>
+<div class="ph"><h2>打板统计（当月）</h2><span class="pdate">只统计当月 · 今天涨停买入 → 明天卖出，后天就出结果</span></div>
 <div class="statgrid">
 <div class="stat buy"><div class="sk">买入</div><div class="sv">{db["samples"]} 次</div>
 <div class="sr">成功率 <b>{db["win_rate"]}%</b>（次日收红）</div></div>
