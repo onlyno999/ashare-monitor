@@ -189,13 +189,17 @@ try:
             tag = "连板" if r["next"] >= 9.8 else ("大面" if r["next"] <= -5 else "")
             sp = f'<b>卖出价 {r["sell_price"]:.2f}元</b> ' if r.get("sell_price") is not None else ""
             right += (f'<li><b>{r["next_date"][5:]}</b> 卖出 {sp}<span class="{cls}">{r["next"]:+.2f}%</span> {tag} {mark}</li>')
+    win = f'{db["win_rate"]}%' if db.get("win_rate") is not None else "暂无"
+    avg = f'{db["avg"]:+.2f}%' if db.get("avg") is not None else "暂无"
+    lb = f'{db["lianban_rate"]}%' if db.get("lianban_rate") is not None else "暂无"
+    dm = f'{db["damian_rate"]}%' if db.get("damian_rate") is not None else "暂无"
     daban_html = f"""<section class="picks stats">
-<div class="ph"><h2>打板统计（当月）</h2><span class="pdate">只统计当月 · 今天涨停买入 → 明天卖出，后天就出结果</span></div>
+<div class="ph"><h2>打板统计（当月）</h2><span class="pdate">统计只算当月 · 列表滚动显示最后10次</span></div>
 <div class="statgrid">
-<div class="stat buy"><div class="sk">买入</div><div class="sv">{db["samples"]} 次</div>
-<div class="sr">成功率 <b>{db["win_rate"]}%</b>（次日收红）</div></div>
-<div class="stat sell"><div class="sk">卖出（次日）</div><div class="sv">{db["avg"]:+.2f}%</div>
-<div class="sr">平均溢价 · 连板 {db["lianban_rate"]}% · 大面 {db["damian_rate"]}%</div></div></div>
+<div class="stat buy"><div class="sk">买入（当月）</div><div class="sv">{db["samples"]} 次</div>
+<div class="sr">成功率 <b>{win}</b>（次日收红）</div></div>
+<div class="stat sell"><div class="sk">卖出（次日）</div><div class="sv">{avg}</div>
+<div class="sr">平均溢价 · 连板 {lb} · 大面 {dm}</div></div></div>
 <div class="evcols"><div><b class="u">买入（涨停板 · 买入价）</b><ul>{left}</ul></div>
 <div><b class="d">卖出（次日 · 卖出价）</b><ul>{right}</ul></div></div>
 <p class="pnote" style="margin:10px 0 0">左边是买入那天和买入价，右边是第二天卖出价和结果，一行对一行。样本为监控记录里的连板梯队代表股，涨停收盘买入、次日收盘卖出。</p></section>"""
