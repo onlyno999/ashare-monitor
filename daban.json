@@ -91,7 +91,9 @@
    "code": "600665",
    "boards": 3,
    "buy_price": 3.07,
-   "next": null
+   "sell_price": 3.3,
+   "next_date": "2026-12-31",
+   "next": 7.49
   },
   {
    "date": "2026-12-31",
