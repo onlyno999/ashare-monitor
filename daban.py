@@ -77,10 +77,8 @@ for path in sorted(glob.glob(os.path.join(MEM, "20*.md"))):
             if key not in samples or int(boards) > samples[key]:
                 samples[key] = int(boards)
 
-# 只统计当月（用户2027-01-01亲令）：买入日在当月的样本才进统计，跨月自动清零重算
 from datetime import datetime, timezone, timedelta
 CUR_MONTH = datetime.now(timezone(timedelta(hours=8))).strftime("%Y-%m")
-samples = {k: v for k, v in samples.items() if k[0][:7] == CUR_MONTH}
 
 rows = []
 for (date, name), boards in sorted(samples.items()):
@@ -100,14 +98,15 @@ for (date, name), boards in sorted(samples.items()):
                  "next_date": kl[idx + 1][0], "next": round(chg, 2)})
 
 json.dump(cache, open(CACHE, "w"), ensure_ascii=False)
-done = [r for r in rows if r["next"] is not None]
+# 统计数字只算当月（用户2027-01-01亲令）；列表显示最后10次结果，不完全清零（同日补充）
+done = [r for r in rows if r["next"] is not None and r["date"][:7] == CUR_MONTH]
 stat = {
     "samples": len(done),
     "avg": round(sum(r["next"] for r in done) / len(done), 2) if done else None,
     "win_rate": round(sum(1 for r in done if r["next"] > 0) / len(done) * 100) if done else None,
     "lianban_rate": round(sum(1 for r in done if r["next"] >= 9.8) / len(done) * 100) if done else None,
     "damian_rate": round(sum(1 for r in done if r["next"] <= -5) / len(done) * 100) if done else None,
-    "rows": rows[-30:],
+    "rows": rows[-10:],
 }
 json.dump(stat, open(os.path.join(OUT, "daban.json"), "w"), ensure_ascii=False, indent=1)
 print(json.dumps({k: stat[k] for k in ("samples", "avg", "win_rate", "lianban_rate", "damian_rate")}, ensure_ascii=False))
